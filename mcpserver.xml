@@ -25,18 +25,21 @@
 - Write confirmation: every change the AI makes is previewed first and only written after the user approves it
 - Language check: public followups and solutions are checked against the requester's GLPI language before they are posted
 - Both behaviors are on by default and can be switched off by an admin, for example for unattended agents
+- Write previews laid out like GLPI in AI clients that support MCP Apps, with Approve and Don't write buttons; other clients get the same preview as text
+- Writes via AI: a list of every write that waited for approval, with date, user, tool and object
+- Connectivity: a guided connection test for Claude and Microsoft Copilot Studio, with a diagnosis and the firewall addresses to allow
 
 ### Access control
 Tool access follows GLPI's existing profiles: Standard and Central profiles get the full toolset, while Self-Service and Helpdesk profiles are limited to their own tickets and FAQ resources.
 
 ### Platform support
-Supports on-premise GLPI 11.0.0–11.9.99, with 11.0.11 or later recommended: from 11.0.11 the OAuth fix the plugin relies on is part of GLPI core, so no core patch is needed. Installation on GLPI Cloud instances is in progress. Built with Twig templating, avoids direct SQL queries, and every endpoint enforces permission validation.
+Supports on-premise GLPI 11.0.11 or newer (up to 11.9.99) with PHP 8.1 or newer. No GLPI core patch is needed. Texts in Slovak, Czech and English. Installation on GLPI Cloud instances is in progress. Built with Twig templating, avoids direct SQL queries, and every endpoint enforces permission validation.
 
 ### Access
 MCP Server is distributed under an annual subscription covering new releases, support and the Support Portal. Request access and see current pricing at the homepage link above.
 
 ### Security updates
-Security fixes are published as free security releases for everyone, not conditional on a subscription: [GitHub Releases](https://github.com/OMNICOM-Digital/mcpserver/releases). Advisories are public: [Security Advisories](https://github.com/OMNICOM-Digital/mcpserver/security/advisories). Every release is supported for five years from its release date; the 1.x line currently runs until 2031-10-29. Security policy and how to report a vulnerability: [SECURITY.md](https://github.com/OMNICOM-Digital/mcpserver/blob/main/SECURITY.md).
+Security fixes are published as free security releases for everyone, not conditional on a subscription: [GitHub Releases](https://github.com/OMNICOM-Digital/mcpserver/releases). Advisories are public: [Security Advisories](https://github.com/OMNICOM-Digital/mcpserver/security/advisories). Every release is supported for five years from its release date; the 1.x line currently runs until 2031-12-04. Security policy and how to report a vulnerability: [SECURITY.md](https://github.com/OMNICOM-Digital/mcpserver/blob/main/SECURITY.md).
       </en>
     </long>
   </description>
@@ -48,6 +51,11 @@ Security fixes are published as free security releases for everyone, not conditi
     <author>OMNICOM s.r.o.</author>
   </authors>
   <versions>
+    <version>
+      <num>1.9.0</num>
+      <compatibility>~11.0</compatibility>
+      <download_url>https://www.omnicom.digital/en/our-services/methodologies-and-tools/glpi/plugins-for-glpi/</download_url>
+    </version>
     <version>
       <num>1.8.0</num>
       <compatibility>~11.0</compatibility>
@@ -61,6 +69,8 @@ Security fixes are published as free security releases for everyone, not conditi
   </versions>
   <langs>
     <lang>en_GB</lang>
+    <lang>sk_SK</lang>
+    <lang>cs_CZ</lang>
   </langs>
   <license><![CDATA[GPL v3+]]></license>
   <tags>
