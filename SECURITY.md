@@ -8,7 +8,7 @@ MCP Server Lite (`mcpserverlite`) has its own repository and its own security an
 
 ## Supported versions
 
-Every release of MCP Server for GLPI (GLPI 11.x) is supported with security fixes for **five years from the date it is published on GitHub Releases**: https://github.com/OMNICOM-Digital/mcpserver/releases
+Every release of MCP Server for GLPI (GLPI 11.0.11 or newer) is supported with security fixes for **five years from the date it is published on GitHub Releases**: https://github.com/OMNICOM-Digital/mcpserver/releases
 
 The publication date of a release on GitHub Releases is the start of its support period. It is never changed after publication. No common end date is published for the 1.x line; the end of support of a release is five years after its own publication date.
 
@@ -74,8 +74,9 @@ Out of scope: vulnerabilities in GLPI core itself (please report these to the GL
 
 ## Known security considerations
 
-- Deactivating a GLPI user does not revoke that user's already issued OAuth tokens (GLPI core behaviour). Revoke tokens explicitly when offboarding users.
-- Write tools can be switched off individually by the GLPI administrator in the plugin's settings. Four higher-risk write tools (creating users and groups, adding users to groups, uploading documents from a URL) ship disabled by default. When "Require confirmation for writes" is enabled, every write first returns a preview and executes only on a signed confirmation token. Enable only the tools your organisation needs.
+- GLPI core does not revoke a user's already issued OAuth tokens when the user is deactivated. Since 1.9.0 the plugin refuses a user who is deactivated, deleted or outside their validity dates, even with a valid token. On earlier releases, revoke tokens explicitly when offboarding users.
+- Write tools can be switched off individually by the GLPI administrator in the plugin's settings. Higher-risk write tools ship disabled by default: creating users and groups, adding users to groups, uploading documents from a URL and, since 1.9.0, deleting knowledge base articles and removing ticket actors. When "Require confirmation for writes" is enabled, every write first returns a preview and executes only with a signed, single-use confirmation token. Enable only the tools your organisation needs.
+- The write approval protects against mistakes; it is not a security boundary. The server cannot tell a person's click on Approve from an approval sent by the AI client on its own, and text in GLPI data can try to steer the AI into a write. Give accounts used with AI only the rights that use needs.
 
 ## Our commitments
 
@@ -90,4 +91,4 @@ We will not pursue legal action against researchers who act in good faith, avoid
 
 ---
 
-*Last updated: **29 October 2026**. Contact: **security@omnicom.digital***
+*Last updated: **4 December 2026**. Contact: **security@omnicom.digital***
