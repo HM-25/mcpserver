@@ -4,13 +4,30 @@ Public summary of MCP Server releases. Full release packages are available to su
 
 ## Support line and release convention
 
-- **Support period:** every release is supported for five years from its release date on [GitHub Releases](https://github.com/OMNICOM-Digital/mcpserver/releases); the 1.x line runs until **2031-10-29** and moves with every release. A security release does not restart the support period of the release it fixes.
+- **Support period:** every release is supported for five years from its release date on [GitHub Releases](https://github.com/OMNICOM-Digital/mcpserver/releases); the 1.x line runs until **2031-12-04** and moves with every release. A security release does not restart the support period of the release it fixes.
 - **Feature releases** (`1.x.0`, roughly monthly): new tools and features that fit the existing permission and write-confirmation model. They stay in the 1.x line (each with its own five years of support) and are delivered to subscribers.
 - **Patch releases** (`1.x.y`): fixes only, no new features.
 - **Security releases:** a patch release that fixes a vulnerability, published as a GitHub Release with the fix as a patch file (and in the release notes), plus a Security Advisory. Free for everyone; it contains the patch, not the full plugin. Subscribers also get the full release through the Support Portal.
 - **Tags** are the plain version number without a prefix (for example `1.8.1`), matching the version in `setup.php` and `mcpserver.xml`.
 - Entries prefixed **Security:** fix a vulnerability or close a security gap.
 - A new line (2.0) is opened only if the security model, authentication or intended use changes substantially; it gets its own support period, announced in advance.
+
+## 1.9.0
+
+- Requires GLPI 11.0.11 or newer (up to 11.9.x). No GLPI core patch is needed any more
+- Write previews laid out like GLPI: in AI clients that support MCP Apps (Claude web and desktop, Microsoft Copilot Studio and others) a write waits for approval in a view that looks like the GLPI form, timeline item, actors or knowledge base article, with before and after values for updates. Approval is given with the buttons in the view. Clients without MCP Apps get the same preview as formatted text and approval in chat
+- A write that GLPI would refuse is refused in the preview, with the reason, before anything can be approved
+- Writes via AI: Setup > MCP Server lists every write that waited for approval (written, cancelled or failed) with date, user, tool and object. Records are kept 90 days by default (1 to 3650)
+- Connectivity: Setup > MCP Server > Connectivity shows which steps of the OAuth and MCP flow reach GLPI from Claude and Microsoft Copilot Studio, runs a guided connection test with a diagnosis, checks GLPI's own configuration and lists the addresses to allow in the firewall. GLPI makes no outbound call for it
+- Texts in the GLPI user's language: Slovak, Czech and English (the Connectivity tab is in English for Czech users for now)
+- A tool that is not available for the user's profile, or that the admin switched off, is refused with its reason
+- Security: the confirmation token is single-use. A repeated call returns the first result and writes nothing, also after the token expired; only the token's SHA-256 is stored
+- Security: deleting a knowledge base article and removing a ticket actor are switched off by default, also on upgrade. Admins switch them on in Setup > MCP Server
+- Security: deleting a knowledge base article requires the profile right to purge knowledge base articles, as in GLPI
+- Security: a user who is deactivated, deleted or outside their validity dates in GLPI is refused at once, even with a valid OAuth token
+- Security: write arguments are validated against the tool's schema before a preview is offered
+- Known limit: the approval protects against mistakes, it is not a security boundary. The server cannot tell a click on Approve from an approval sent by the AI client on its own. Give accounts used with AI only the rights they need, and keep delete and administration tools switched off unless needed
+- Upgrade: run the plugin update in Setup > Plugins, clear the GLPI cache (`php bin/console cache:clear`), then reconnect your AI clients and start a new chat
 
 ## 1.8.0
 
