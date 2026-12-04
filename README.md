@@ -6,9 +6,9 @@
 
 <p align="center">
   <a href="https://www.omnicom.digital/en/our-services/methodologies-and-tools/glpi/plugins-for-glpi/"><img src="https://img.shields.io/badge/Get%20it-omnicom.digital-c2304e" alt="Get it at omnicom.digital" /></a>
-  <a href="https://github.com/OMNICOM-Digital/mcpserver/releases/latest"><img src="https://img.shields.io/badge/release-1.8.0-13A688" alt="Release 1.8.0" /></a>
+  <a href="https://github.com/OMNICOM-Digital/mcpserver/releases/latest"><img src="https://img.shields.io/badge/release-1.9.0-13A688" alt="Release 1.9.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-13A688" alt="GPLv3 license" /></a>
-  <a href="https://plugins.glpi-project.org/#/plugin/mcpserver"><img src="https://img.shields.io/badge/GLPI-11.0--11.9-13A688" alt="GLPI 11.0-11.9" /></a>
+  <a href="https://plugins.glpi-project.org/#/plugin/mcpserver"><img src="https://img.shields.io/badge/GLPI-11.0.11--11.9-13A688" alt="GLPI 11.0.11-11.9" /></a>
 </p>
 
 **The first official MCP Server plugin for GLPI.**
@@ -31,8 +31,11 @@ Need only read access? [MCP Server Lite](https://github.com/OMNICOM-Digital/mcps
 - **ITIL analytics**: flags data inconsistencies against ITIL best practices, including misclassified ticket types
 - **ITIL categories**: search the category tree and validate that a ticket's type and category are consistent
 - **Administration**: list and inspect entities, and read the current session context
-- **Write confirmation** (new): every change the AI makes is previewed first, with targets shown by name and before and after values, and is only written after you approve it
-- **Language check** (new): public followups and solutions are checked against the requester's GLPI language, and you choose whether to keep the original language or reply in theirs
+- **Write previews** (new in 1.9.0): every change the AI makes is previewed first and only written after you approve it. In AI clients that support MCP Apps (Claude web and desktop, Microsoft Copilot Studio and others) the preview looks like GLPI itself: the ticket form, timeline item, actors or knowledge base article, with before and after values for updates and "Approve and write" / "Don't write" buttons. Other clients get the same preview as formatted text
+- **Writes via AI** (new in 1.9.0): Setup > MCP Server lists every write that waited for approval (written, cancelled or failed) with date, user, tool and object
+- **Connectivity** (new in 1.9.0): Setup > MCP Server > Connectivity shows which steps of the OAuth and MCP flow reach GLPI from Claude and Microsoft Copilot Studio, runs a guided connection test with a diagnosis, and lists the addresses to allow in the firewall
+- **Language check**: public followups and solutions are checked against the requester's GLPI language, and you choose whether to keep the original language or reply in theirs
+- **Your language**: the plugin's texts follow the GLPI user's language (Slovak, Czech, English)
 
 ## Permission tiers
 
@@ -62,6 +65,10 @@ Later releases continued the hardening: since 1.6.0, ticket assignment checks th
 
 Since 1.8.0, every write is two-step. The first call only returns a preview; the write happens on a second call carrying a signed confirmation token that is valid for 10 minutes, for one user, one tool, and exactly the previewed data. Any change to the data invalidates the token. Admins can switch this off under Setup > MCP Server > Behavior for unattended agents that have nobody to ask.
 
+Since 1.9.0 the confirmation token is single-use: a repeated call returns the first result and writes nothing, and only the token's SHA-256 is stored. Deleting a knowledge base article and removing a ticket actor are switched off by default, also on upgrade, and deleting an article requires the profile right to purge knowledge base articles, as in GLPI. A user who is deactivated, deleted or outside their validity dates in GLPI is refused at once, even with a valid OAuth token.
+
+The approval protects against mistakes; it is not a security boundary. The server cannot tell a click on Approve from an approval sent by the AI client on its own, and text in GLPI data can try to steer the AI into a write. Every write runs under the person's own GLPI account and rights, so give accounts used with AI only the rights that use needs, and keep delete and administration tools switched off unless needed.
+
 ### Security support
 
 Every release is supported with security fixes for **five years from the date it is published on [GitHub Releases](https://github.com/OMNICOM-Digital/mcpserver/releases)**. That publication date is the start of the support period and is never changed afterwards. See [SECURITY.md](SECURITY.md) for which releases receive a patch.
@@ -83,16 +90,16 @@ If a patch does not apply, e-mail security@omnicom.digital with your plugin vers
 
 ## Compatibility
 
-- GLPI 11.0.0 - 11.9.99 (recommended: 11.0.11 or later)
+- GLPI 11.0.11 - 11.9.99 and PHP 8.1 or newer. GLPI refuses to activate the plugin on an older release, so upgrade GLPI first if needed
+- No GLPI core patch is needed: the OAuth fix the plugin relies on is part of GLPI core
 - On-premise GLPI: supported and listed on the [GLPI Plugins marketplace](https://plugins.glpi-project.org/#/plugin/mcpserver). GLPI Cloud: installation is in progress.
-- Since GLPI 11.0.11 the OAuth fix the plugin relies on is part of GLPI core, so no core patch is needed before installing. On GLPI 11.0.0 - 11.0.10 the patch still has to be applied first.
 - Twig-based front end; no raw SQL; all front/ajax endpoints permission-checked
 
 ## Status
 
-Version 1.8.0 (60 tools: 33 read, 27 write), live-verified end-to-end against a demo GLPI instance (Tickets, Knowledge base, Users/groups, Forms, Projects, ITIL analytics, Administration). See [CHANGELOG.md](CHANGELOG.md) for release history.
+Version 1.9.0 (60 tools: 33 read, 27 write, plus one internal tool used by the approval view), live-verified end-to-end against a demo GLPI instance (Tickets, Knowledge base, Users/groups, Forms, Projects, ITIL analytics, Administration). See [CHANGELOG.md](CHANGELOG.md) for release history.
 
-Upgrading from an earlier version: run the plugin update in Setup > Plugins, clear the GLPI cache, and reconnect your AI clients.
+Upgrading from an earlier version: run the plugin update in Setup > Plugins, clear the GLPI cache (`php bin/console cache:clear` in the GLPI root), then reconnect your AI clients and start a new chat. The update to 1.9.0 switches off deleting knowledge base articles and removing ticket actors once; switch them on again in Setup > MCP Server if you use them.
 
 ## Licensing
 
